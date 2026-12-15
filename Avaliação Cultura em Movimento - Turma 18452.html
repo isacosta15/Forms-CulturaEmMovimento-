@@ -1,0 +1,1509 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Avalie Nossa Experiência! • Cultura em Movimento — Turma 18452</title>
+  
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  
+  <!-- Google Fonts: Plus Jakarta Sans & Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+  
+  <!-- Chart.js para Gráficos Administrativos -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  
+  <!-- QRCode.js para geração de QR Code do evento -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            display: ['Plus Jakarta Sans', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              blue: '#0066FF',
+              blueDark: '#1E40AF',
+              green: '#10B981',
+              greenDark: '#059669',
+              yellow: '#FBBF24',
+              yellowDark: '#F59E0B',
+              orange: '#F97316',
+              orangeDark: '#EA580C',
+            }
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #F8FAFC;
+      overflow-x: hidden;
+    }
+    h1, h2, h3, .font-display {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+    }
+    
+    /* Animações sutis para formas orgânicas e interações */
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px) rotate(0deg); }
+      50% { transform: translateY(-10px) rotate(2deg); }
+    }
+    .animate-float {
+      animation: floatSlow 7s ease-in-out infinite;
+    }
+    
+    /* Estilização customizada para transição suave nos cards */
+    .option-card {
+      transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .option-card:active {
+      transform: scale(0.98);
+    }
+
+    /* Confetti simples na confirmação */
+    @keyframes popIn {
+      0% { opacity: 0; transform: scale(0.9) translateY(12px); }
+      100% { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    .animate-pop-in {
+      animation: popIn 0.45s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+  </style>
+</head>
+<body class="text-slate-800 antialiased selection:bg-brand-blue selection:text-white min-h-screen flex flex-col">
+
+  <!-- Barra de Progresso Fixa no Topo (Visível no modo Formulário) -->
+  <div id="top-progress-container" class="fixed top-0 left-0 right-0 z-40 bg-white/90 backdrop-blur-md border-b border-slate-200/80 shadow-sm transition-all">
+    <div class="max-w-3xl mx-auto px-4 py-2.5 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-2 min-w-0">
+        <span class="inline-flex h-2.5 w-2.5 rounded-full bg-brand-green shrink-0"></span>
+        <span class="text-xs font-semibold text-slate-700 truncate">Cultura em Movimento • Turma 18452</span>
+      </div>
+      <div class="flex items-center gap-2.5 shrink-0">
+        <span id="progress-text" class="text-xs font-bold text-brand-blue">0% concluído</span>
+        <div class="w-24 sm:w-32 h-2 bg-slate-100 rounded-full overflow-hidden">
+          <div id="progress-bar" class="h-full bg-gradient-to-r from-brand-blue via-brand-green to-brand-orange rounded-full transition-all duration-300" style="width: 0%"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Background Decorativo Orgânico -->
+  <div class="fixed inset-0 pointer-events-none overflow-hidden -z-10">
+    <!-- Círculo Azul Superior Esquerdo -->
+    <div class="absolute -top-24 -left-24 w-80 h-80 rounded-full bg-brand-blue/10 blur-3xl animate-float"></div>
+    <!-- Círculo Amarelo/Laranja Superior Direito -->
+    <div class="absolute top-12 -right-20 w-72 h-72 rounded-full bg-brand-yellow/20 blur-3xl"></div>
+    <!-- Círculo Verde Inferior Esquerdo -->
+    <div class="absolute bottom-16 -left-16 w-80 h-80 rounded-full bg-brand-green/10 blur-3xl"></div>
+    <!-- Círculo Laranja Inferior Direito -->
+    <div class="absolute -bottom-24 right-10 w-96 h-96 rounded-full bg-brand-orange/10 blur-3xl animate-float"></div>
+  </div>
+
+  <!-- Sistema de Toast / Notificação Flutuante (Substitui alert()) -->
+  <div id="toast-container" class="fixed bottom-5 right-5 left-5 sm:left-auto sm:max-w-md z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- ===================================================================== -->
+  <!-- TELA 1: FORMULÁRIO PÚBLICO DE AVALIAÇÃO                               -->
+  <!-- ===================================================================== -->
+  <main id="view-form" class="flex-1 w-full max-w-3xl mx-auto px-4 pt-16 pb-12">
+    
+    <!-- Banner Cabeçalho Vibrante -->
+    <header class="relative overflow-hidden rounded-3xl bg-white shadow-xl shadow-slate-200/60 border border-slate-100 mb-8">
+      <!-- Faixa superior multicolorida -->
+      <div class="h-2.5 w-full bg-gradient-to-r from-brand-blue via-brand-green via-brand-yellow to-brand-orange"></div>
+      
+      <!-- Ondas SVG decorativas no fundo do cabeçalho -->
+      <svg class="absolute right-0 top-0 h-full w-1/2 text-brand-blue/[0.04] pointer-events-none" viewBox="0 0 200 200" fill="currentColor">
+        <path d="M45,-75.6C58.3,-69.2,69.1,-56.8,76.5,-42.8C83.9,-28.8,87.9,-13.2,86.3,1.7C84.7,16.6,77.5,30.8,68.1,43.2C58.7,55.6,47.1,66.2,33.6,72.5C20.1,78.8,4.7,80.8,-10.1,78.8C-24.9,76.8,-39.1,70.8,-51.5,61.6C-63.9,52.4,-74.5,40,-80.6,25.6C-86.7,11.2,-88.3,-5.2,-83.6,-19.8C-78.9,-34.4,-67.9,-47.2,-54.8,-53.8C-41.7,-60.4,-26.5,-60.8,-12.2,-64.4C2.1,-68,16.4,-74.8,31.7,-82Z" transform="translate(130 90)" />
+      </svg>
+
+      <div class="relative p-6 sm:p-9">
+        <!-- Badges de Identificação e Tempo -->
+        <div class="flex flex-wrap items-center gap-2.5 mb-5">
+          <span class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-bold bg-brand-blue/10 text-brand-blueDark border border-brand-blue/20">
+            <svg class="w-3.5 h-3.5 text-brand-blue" fill="currentColor" viewBox="0 0 20 20">
+              <path d="M10.394 2.08a1 1 0 00-.788 0l-7 3a1 1 0 000 1.84L5.25 8.051a.999.999 0 01.356-.257l4-1.714a1 1 0 11.788 1.838L7.667 9.088l1.94.831a1 1 0 00.787 0l7-3a1 1 0 000-1.838l-7-3zM3.31 9.397L5 10.12v4.102a8.969 8.969 0 00-1.05-.174 1 1 0 01-.89-.89 11.115 11.115 0 01.25-3.762zM9.3 16.573A9.026 9.026 0 007 14.935v-3.957l1.818.78a3 3 0 002.364 0l5.508-2.361a11.026 11.026 0 01.25 3.762 1 1 0 01-.89.89 8.968 8.968 0 00-5.35 2.524 1 1 0 01-1.4 0zM6 18a1 1 0 001-1v-2.065a8.935 8.935 0 00-2-.712V17a1 1 0 001 1z"/>
+            </svg>
+            Cultura em Movimento • Turma 18452 | Evento Empresarial ESPRO
+          </span>
+          <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold bg-amber-50 text-amber-800 border border-amber-200/80">
+            ⏱ Tempo estimado: 2 a 3 minutos
+          </span>
+        </div>
+
+        <!-- Título e Subtítulo -->
+        <h1 class="text-2xl sm:text-4xl font-extrabold tracking-tight text-slate-900 mb-2">
+          AVALIE NOSSA <span class="text-transparent bg-clip-text bg-gradient-to-r from-brand-blue via-brand-green to-brand-orange">EXPERIÊNCIA!</span>
+        </h1>
+        <p class="text-base sm:text-lg font-bold text-brand-orangeDark mb-3">
+          Sua opinião faz parte dessa jornada!
+        </p>
+        <p class="text-sm sm:text-base text-slate-600 leading-relaxed">
+          Obrigado por participar do nosso evento! Queremos conhecer sua opinião sobre a experiência. Sua avaliação é muito importante para identificarmos nossos pontos fortes e melhorarmos as próximas iniciativas.
+        </p>
+
+        <!-- Selo de Privacidade / Sem Cadastro -->
+        <div class="mt-5 pt-4 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500">
+          <div class="flex items-center gap-1.5">
+            <svg class="w-4 h-4 text-brand-green" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/>
+            </svg>
+            <span>Avaliação 100% anônima — não solicitamos nome ou e-mail.</span>
+          </div>
+          <span id="draft-status" class="text-slate-400 italic">Progresso salvo automaticamente</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- Formulário Principal -->
+    <form id="evaluation-form" novalidate class="space-y-8">
+      
+      <!-- =============================================================== -->
+      <!-- SEÇÃO 1 — EXPERIÊNCIA GERAL                                     -->
+      <!-- =============================================================== -->
+      <section class="bg-white rounded-3xl shadow-lg shadow-slate-200/50 border border-slate-100 overflow-hidden">
+        <div class="bg-gradient-to-r from-brand-blue to-brand-blueDark px-6 py-4 flex items-center gap-3 text-white">
+          <span class="flex items-center justify-center w-8 h-8 rounded-xl bg-white/20 font-display font-bold text-sm">01</span>
+          <div>
+            <h2 class="text-base sm:text-lg font-bold tracking-wide uppercase">Seção 1 — Experiência Geral</h2>
+            <p class="text-xs text-blue-100">Suas impressões gerais sobre o nosso encontro</p>
+          </div>
+        </div>
+
+        <div class="p-6 sm:p-8 space-y-8">
+          
+          <!-- Pergunta 1: Escala 1 a 5 -->
+          <div class="question-block" data-question="q1">
+            <label class="block text-base font-bold text-slate-800 mb-1.5">
+              1. Como você avalia o evento de maneira geral? <span class="text-brand-orangeDark">*</span>
+            </label>
+            <p class="text-xs text-slate-500 mb-4">Selecione uma nota de 1 (Péssimo) a 5 (Excelente)</p>
+            
+            <div class="grid grid-cols-5 gap-2 sm:gap-3" role="radiogroup" aria-label="Avaliação geral do evento">
+              <!-- Gerado via JS ou estático estruturado para máxima clareza -->
+              <button type="button" data-q="q1" data-val="1" class="scale-btn option-card flex flex-col items-center justify-center p-2.5 sm:p-3.5 rounded-2xl border-2 border-slate-200 bg-slate-50/50 hover:border-brand-blue/50 focus:outline-none">
+                <span class="text-xl sm:text-2xl mb-1">😞</span>
+                <span class="font-display font-extrabold text-base sm:text-lg text-slate-800">1</span>
+                <span class="text-[10px] sm:text-xs font-medium text-slate-500 text-center leading-tight mt-0.5">Péssimo</span>
+              </button>
+              <button type="button" data-q="q1" data-val="2" class="scale-btn option-card flex flex-col items-center justify-center p-2.5 sm:p-3.5 rounded-2xl border-2 border-slate-200 bg-slate-50/50 hover:border-brand-blue/50 focus:outline-none">
+                <span class="text-xl sm:text-2xl mb-1">😕</span>
+                <span class="font-display font-extrabold text-base sm:text-lg text-slate-800">2</span>
+                <span class="text-[10px] sm:text-xs font-medium text-slate-500 text-center leading-tight mt-0.5">Ruim</span>
+              </button>
+              <button type="button" data-q="q1" data-val="3" class="scale-btn option-card flex flex-col items-center justify-center p-2.5 sm:p-3.5 rounded-2xl border-2 border-slate-200 bg-slate-50/50 hover:border-brand-blue/50 focus:outline-none">
+                <span class="text-xl sm:text-2xl mb-1">😐</span>
+                <span class="font-display font-extrabold text-base sm:text-lg text-slate-800">3</span>
+                <span class="text-[10px] sm:text-xs font-medium text-slate-500 text-center leading-tight mt-0.5">Regular</span>
+              </button>
+              <button type="button" data-q="q1" data-val="4" class="scale-btn option-card flex flex-col items-center justify-center p-2.5 sm:p-3.5 rounded-2xl border-2 border-slate-200 bg-slate-50/50 hover:border-brand-blue/50 focus:outline-none">
+                <span class="text-xl sm:text-2xl mb-1">🙂</span>
+                <span class="font-display font-extrabold text-base sm:text-lg text-slate-800">4</span>
+                <span class="text-[10px] sm:text-xs font-medium text-slate-500 text-center leading-tight mt-0.5">Bom</span>
+              </button>
+              <button type="button" data-q="q1" data-val="5" class="scale-btn option-card flex flex-col items-center justify-center p-2.5 sm:p-3.5 rounded-2xl border-2 border-slate-200 bg-slate-50/50 hover:border-brand-blue/50 focus:outline-none">
+                <span class="text-xl sm:text-2xl mb-1">🤩</span>
+                <span class="font-display font-extrabold text-base sm:text-lg text-slate-800">5</span>
+                <span class="text-[10px] sm:text-xs font-medium text-slate-500 text-center leading-tight mt-0.5">Excelente</span>
+              </button>
+            </div>
+            <p class="error-msg hidden mt-2 text-xs font-semibold text-red-600 flex items-center gap-1">
+              <span>⚠️ Por favor, selecione uma nota de 1 a 5 para esta pergunta.</span>
+            </p>
+          </div>
+
+          <hr class="border-slate-100">
+
+          <!-- Pergunta 2: Múltipla Escolha -->
+          <div class="question-block" data-question="q2">
+            <label class="block text-base font-bold text-slate-800 mb-3">
+              2. O evento atendeu às suas expectativas? <span class="text-brand-orangeDark">*</span>
+            </label>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3" role="radiogroup" aria-label="Expectativas atendidas">
+              <button type="button" data-q="q2" data-val="Superou minhas expectativas." class="choice-btn option-card flex items-center gap-3 p-4 rounded-2xl border-2 border-slate-200 bg-slate-50/50 text-left hover:border-brand-blue/50">
+                <span class="radio-dot w-5 h-5 rounded-full border-2 border-slate-300 flex items-center justify-center shrink-0"></span>
+                <span class="text-sm font-semibold text-slate-700">Superou minhas expectativas.</span>
+              </button>
+              <button type="button" data-q="q2" data-val="Atendeu às minhas expectativas." class="choice-btn option-card flex items-center gap-3 p-4 rounded-2xl border-2 border-slate-200 bg-slate-50/50 text-left hover:border-brand-blue/50">
+                <span class="radio-dot w-5 h-5 rounded-full border-2 border-slate-300 flex items-center justify-center shrink-0"></span>
+                <span class="text-sm font-semibold text-slate-700">Atendeu às minhas expectativas.</span>
+              </button>
+              <button type="button" data-q="q2" data-val="Atendeu parcialmente." class="choice-btn option-card flex items-center gap-3 p-4 rounded-2xl border-2 border-slate-200 bg-slate-50/50 text-left hover:border-brand-blue/50">
+                <span class="radio-dot w-5 h-5 rounded-full border-2 border-slate-300 flex items-center justify-center shrink-0"></span>
+                <span class="text-sm font-semibold text-slate-700">Atendeu parcialmente.</span>
+              </button>
+              <button type="button" data-q="q2" data-val="Não atendeu às minhas expectativas." class="choice-btn option-card flex items-center gap-3 p-4 rounded-2xl border-2 border-slate-200 bg-slate-50/50 text-left hover:border-brand-blue/50">
+                <span class="radio-dot w-5 h-5 rounded-full border-2 border-slate-300 flex items-center justify-center shrink-0"></span>
+                <span class="text-sm font-semibold text-slate-700">Não atendeu às minhas expectativas.</span>
+              </button>
+            </div>
+            <p class="error-msg hidden mt-2 text-xs font-semibold text-red-600">
+              ⚠️ Por favor, escolha uma das opções acima.
+            </p>
+          </div>
+
+          <hr class="border-slate-100">
+
+          <!-- Pergunta 3: Escala 1 a 5 -->
+          <div class="question-block" data-question="q3">
+            <label class="block text-base font-bold text-slate-800 mb-1.5">
+              3. Como você avalia a organização do evento? <span class="text-brand-orangeDark">*</span>
+            </label>
+            <p class="text-xs text-slate-500 mb-4">Recepção, estrutura, dinâmica e condução da equipe</p>
+            
+            <div class="grid grid-cols-5 gap-2 sm:gap-3" role="radiogroup" aria-label="Organização do evento">
+              <button type="button" data-q="q3" data-val="1" class="scale-btn option-card flex flex-col items-center justify-center p-2.5 sm:p-3.5 rounded-2xl border-2 border-slate-200 bg-slate-50/50 hover:border-brand-blue/50">
+                <span class="font-display font-extrabold text-lg sm:text-xl text-slate-800">1</span>
+                <span class="text-[10px] sm:text-xs font-medium text-slate-500 text-center leading-tight mt-1">Péssimo</span>
+              </button>
+              <button type="button" data-q="q3" data-val="2" class="scale-btn option-card flex flex-col items-center justify-center p-2.5 sm:p-3.5 rounded-2xl border-2 border-slate-200 bg-slate-50/50 hover:border-brand-blue/50">
+                <span class="font-display font-extrabold text-lg sm:text-xl text-slate-800">2</span>
+                <span class="text-[10px] sm:text-xs font-medium text-slate-500 text-center leading-tight mt-1">Ruim</span>
+              </button>
+              <button type="button" data-q="q3" data-val="3" class="scale-btn option-card flex flex-col items-center justify-center p-2.5 sm:p-3.5 rounded-2xl border-2 border-slate-200 bg-slate-50/50 hover:border-brand-blue/50">
+                <span class="font-display font-extrabold text-lg sm:text-xl text-slate-800">3</span>
+                <span class="text-[10px] sm:text-xs font-medium text-slate-500 text-center leading-tight mt-1">Regular</span>
+              </button>
+              <button type="button" data-q="q3" data-val="4" class="scale-btn option-card flex flex-col items-center justify-center p-2.5 sm:p-3.5 rounded-2xl border-2 border-slate-200 bg-slate-50/50 hover:border-brand-blue/50">
+                <span class="font-display font-extrabold text-lg sm:text-xl text-slate-800">4</span>
+                <span class="text-[10px] sm:text-xs font-medium text-slate-500 text-center leading-tight mt-1">Bom</span>
+              </button>
+              <button type="button" data-q="q3" data-val="5" class="scale-btn option-card flex flex-col items-center justify-center p-2.5 sm:p-3.5 rounded-2xl border-2 border-slate-200 bg-slate-50/50 hover:border-brand-blue/50">
+                <span class="font-display font-extrabold text-lg sm:text-xl text-slate-800">5</span>
+                <span class="text-[10px] sm:text-xs font-medium text-slate-500 text-center leading-tight mt-1">Excelente</span>
+              </button>
+            </div>
+            <p class="error-msg hidden mt-2 text-xs font-semibold text-red-600">
+              ⚠️ Por favor, selecione uma nota de 1 a 5 para a organização.
+            </p>
+          </div>
+
+        </div>
+      </section>
+
+      <!-- =============================================================== -->
+      <!-- SEÇÃO 2 — CONTEÚDO E APRESENTAÇÃO                               -->
+      <!-- =============================================================== -->
+      <section class="bg-white rounded-3xl shadow-lg shadow-slate-200/50 border border-slate-100 overflow-hidden">
+        <div class="bg-gradient-to-r from-brand-green to-brand-greenDark px-6 py-4 flex items-center gap-3 text-white">
+          <span class="flex items-center justify-center w-8 h-8 rounded-xl bg-white/20 font-display font-bold text-sm">02</span>
+          <div>
+            <h2 class="text-base sm:text-lg font-bold tracking-wide uppercase">Seção 2 — Conteúdo e Apresentação</h2>
+            <p class="text-xs text-emerald-100">Sobre o tema cultural e a forma de apresentação</p>
+          </div>
+        </div>
+
+        <div class="p-6 sm:p-8 space-y-8">
+          
+          <!-- Pergunta 4: Escala 1 a 5 -->
+          <div class="question-block" data-question="q4">
+            <label class="block text-base font-bold text-slate-800 mb-1.5">
+              4. Como você avalia o conteúdo apresentado sobre o Monumento a Duque de Caxias? <span class="text-brand-orangeDark">*</span>
+            </label>
+            <p class="text-xs text-slate-500 mb-4">Relevância histórica, curiosidades e abordagem cultural</p>
+            
+            <div class="grid grid-cols-5 gap-2 sm:gap-3" role="radiogroup" aria-label="Conteúdo sobre o Monumento a Duque de Caxias">
+              <button type="button" data-q="q4" data-val="1" class="scale-btn option-card flex flex-col items-center justify-center p-2.5 sm:p-3.5 rounded-2xl border-2 border-slate-200 bg-slate-50/50 hover:border-brand-green/50">
+                <span class="font-display font-extrabold text-lg sm:text-xl text-slate-800">1</span>
+                <span class="text-[10px] sm:text-xs font-medium text-slate-500 text-center leading-tight mt-1">Péssimo</span>
+              </button>
+              <button type="button" data-q="q4" data-val="2" class="scale-btn option-card flex flex-col items-center justify-center p-2.5 sm:p-3.5 rounded-2xl border-2 border-slate-200 bg-slate-50/50 hover:border-brand-green/50">
+                <span class="font-display font-extrabold text-lg sm:text-xl text-slate-800">2</span>
+                <span class="text-[10px] sm:text-xs font-medium text-slate-500 text-center leading-tight mt-1">Ruim</span>
+              </button>
+              <button type="button" data-q="q4" data-val="3" class="scale-btn option-card flex flex-col items-center justify-center p-2.5 sm:p-3.5 rounded-2xl border-2 border-slate-200 bg-slate-50/50 hover:border-brand-green/50">
+                <span class="font-display font-extrabold text-lg sm:text-xl text-slate-800">3</span>
+                <span class="text-[10px] sm:text-xs font-medium text-slate-500 text-center leading-tight mt-1">Regular</span>
+              </button>
+              <button type="button" data-q="q4" data-val="4" class="scale-btn option-card flex flex-col items-center justify-center p-2.5 sm:p-3.5 rounded-2xl border-2 border-slate-200 bg-slate-50/50 hover:border-brand-green/50">
+                <span class="font-display font-extrabold text-lg sm:text-xl text-slate-800">4</span>
+                <span class="text-[10px] sm:text-xs font-medium text-slate-500 text-center leading-tight mt-1">Bom</span>
+              </button>
+              <button type="button" data-q="q4" data-val="5" class="scale-btn option-card flex flex-col items-center justify-center p-2.5 sm:p-3.5 rounded-2xl border-2 border-slate-200 bg-slate-50/50 hover:border-brand-green/50">
+                <span class="font-display font-extrabold text-lg sm:text-xl text-slate-800">5</span>
+                <span class="text-[10px] sm:text-xs font-medium text-slate-500 text-center leading-tight mt-1">Excelente</span>
+              </button>
+            </div>
+            <p class="error-msg hidden mt-2 text-xs font-semibold text-red-600">
+              ⚠️ Por favor, selecione uma nota de 1 a 5 para o conteúdo apresentado.
+            </p>
+          </div>
+
+          <hr class="border-slate-100">
+
+          <!-- Pergunta 5: Múltipla Escolha -->
+          <div class="question-block" data-question="q5">
+            <label class="block text-base font-bold text-slate-800 mb-3">
+              5. As informações apresentadas foram claras e interessantes? <span class="text-brand-orangeDark">*</span>
+            </label>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3" role="radiogroup" aria-label="Clareza das informações">
+              <button type="button" data-q="q5" data-val="Sim, totalmente." class="choice-btn option-card flex items-center gap-3 p-4 rounded-2xl border-2 border-slate-200 bg-slate-50/50 text-left hover:border-brand-green/50">
+                <span class="radio-dot w-5 h-5 rounded-full border-2 border-slate-300 flex items-center justify-center shrink-0"></span>
+                <span class="text-sm font-semibold text-slate-700">Sim, totalmente.</span>
+              </button>
+              <button type="button" data-q="q5" data-val="Na maior parte." class="choice-btn option-card flex items-center gap-3 p-4 rounded-2xl border-2 border-slate-200 bg-slate-50/50 text-left hover:border-brand-green/50">
+                <span class="radio-dot w-5 h-5 rounded-full border-2 border-slate-300 flex items-center justify-center shrink-0"></span>
+                <span class="text-sm font-semibold text-slate-700">Na maior parte.</span>
+              </button>
+              <button type="button" data-q="q5" data-val="Parcialmente." class="choice-btn option-card flex items-center gap-3 p-4 rounded-2xl border-2 border-slate-200 bg-slate-50/50 text-left hover:border-brand-green/50">
+                <span class="radio-dot w-5 h-5 rounded-full border-2 border-slate-300 flex items-center justify-center shrink-0"></span>
+                <span class="text-sm font-semibold text-slate-700">Parcialmente.</span>
+              </button>
+              <button type="button" data-q="q5" data-val="Não." class="choice-btn option-card flex items-center gap-3 p-4 rounded-2xl border-2 border-slate-200 bg-slate-50/50 text-left hover:border-brand-green/50">
+                <span class="radio-dot w-5 h-5 rounded-full border-2 border-slate-300 flex items-center justify-center shrink-0"></span>
+                <span class="text-sm font-semibold text-slate-700">Não.</span>
+              </button>
+            </div>
+            <p class="error-msg hidden mt-2 text-xs font-semibold text-red-600">
+              ⚠️ Por favor, escolha uma opção para esta pergunta.
+            </p>
+          </div>
+
+          <hr class="border-slate-100">
+
+          <!-- Pergunta 6: Múltipla Escolha -->
+          <div class="question-block" data-question="q6">
+            <label class="block text-base font-bold text-slate-800 mb-3">
+              6. O tempo de duração da apresentação foi adequado? <span class="text-brand-orangeDark">*</span>
+            </label>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3" role="radiogroup" aria-label="Tempo de duração">
+              <button type="button" data-q="q6" data-val="Sim, foi adequado." class="choice-btn option-card flex items-center gap-3 p-4 rounded-2xl border-2 border-slate-200 bg-slate-50/50 text-left hover:border-brand-green/50">
+                <span class="radio-dot w-5 h-5 rounded-full border-2 border-slate-300 flex items-center justify-center shrink-0"></span>
+                <span class="text-sm font-semibold text-slate-700">Sim, foi adequado.</span>
+              </button>
+              <button type="button" data-q="q6" data-val="Poderia ser um pouco menor." class="choice-btn option-card flex items-center gap-3 p-4 rounded-2xl border-2 border-slate-200 bg-slate-50/50 text-left hover:border-brand-green/50">
+                <span class="radio-dot w-5 h-5 rounded-full border-2 border-slate-300 flex items-center justify-center shrink-0"></span>
+                <span class="text-sm font-semibold text-slate-700">Poderia ser um pouco menor.</span>
+              </button>
+              <button type="button" data-q="q6" data-val="Poderia ser um pouco maior." class="choice-btn option-card flex items-center gap-3 p-4 rounded-2xl border-2 border-slate-200 bg-slate-50/50 text-left hover:border-brand-green/50">
+                <span class="radio-dot w-5 h-5 rounded-full border-2 border-slate-300 flex items-center justify-center shrink-0"></span>
+                <span class="text-sm font-semibold text-slate-700">Poderia ser um pouco maior.</span>
+              </button>
+            </div>
+            <p class="error-msg hidden mt-2 text-xs font-semibold text-red-600">
+              ⚠️ Por favor, informe sua opinião sobre a duração.
+            </p>
+          </div>
+
+        </div>
+      </section>
+
+      <!-- =============================================================== -->
+      <!-- SEÇÃO 3 — OPINIÃO E SUGESTÕES                                   -->
+      <!-- =============================================================== -->
+      <section class="bg-white rounded-3xl shadow-lg shadow-slate-200/50 border border-slate-100 overflow-hidden">
+        <div class="bg-gradient-to-r from-brand-orange to-brand-yellowDark px-6 py-4 flex items-center gap-3 text-white">
+          <span class="flex items-center justify-center w-8 h-8 rounded-xl bg-white/20 font-display font-bold text-sm">03</span>
+          <div>
+            <h2 class="text-base sm:text-lg font-bold tracking-wide uppercase">Seção 3 — Opinião e Sugestões</h2>
+            <p class="text-xs text-amber-100">Espaço aberto para suas ideias e percepções</p>
+          </div>
+        </div>
+
+        <div class="p-6 sm:p-8 space-y-7">
+          
+          <!-- Pergunta 7: Aberta (Opcional) -->
+          <div class="question-block" data-question="q7">
+            <div class="flex items-center justify-between gap-2 mb-2">
+              <label for="input-q7" class="block text-base font-bold text-slate-800">
+                7. Qual foi a parte de que você mais gostou no evento?
+              </label>
+              <span class="text-xs font-medium text-slate-400 bg-slate-100 px-2.5 py-0.5 rounded-full shrink-0">Opcional</span>
+            </div>
+            <textarea id="input-q7" rows="3" placeholder="Conte para nós qual momento, dinâmica ou curiosidade mais chamou sua atenção..." class="w-full rounded-2xl border-2 border-slate-200 bg-slate-50/50 px-4 py-3 text-sm text-slate-800 placeholder:text-slate-400 focus:bg-white focus:border-brand-orange focus:outline-none transition-colors"></textarea>
+          </div>
+
+          <!-- Pergunta 8: Aberta (Opcional) -->
+          <div class="question-block" data-question="q8">
+            <div class="flex items-center justify-between gap-2 mb-2">
+              <label for="input-q8" class="block text-base font-bold text-slate-800">
+                8. O que você acredita que poderia ser melhorado?
+              </label>
+              <span class="text-xs font-medium text-slate-400 bg-slate-100 px-2.5 py-0.5 rounded-full shrink-0">Opcional</span>
+            </div>
+            <textarea id="input-q8" rows="3" placeholder="Sua crítica construtiva nos ajuda a evoluir..." class="w-full rounded-2xl border-2 border-slate-200 bg-slate-50/50 px-4 py-3 text-sm text-slate-800 placeholder:text-slate-400 focus:bg-white focus:border-brand-orange focus:outline-none transition-colors"></textarea>
+          </div>
+
+          <hr class="border-slate-100">
+
+          <!-- Pergunta 9: Múltipla Escolha (Obrigatória) -->
+          <div class="question-block" data-question="q9">
+            <label class="block text-base font-bold text-slate-800 mb-3">
+              9. Você participaria de outros eventos organizados pela Cultura em Movimento? <span class="text-brand-orangeDark">*</span>
+            </label>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3" role="radiogroup" aria-label="Participação em futuros eventos">
+              <button type="button" data-q="q9" data-val="Com certeza!" class="choice-btn option-card flex items-center gap-3 p-4 rounded-2xl border-2 border-slate-200 bg-slate-50/50 text-left hover:border-brand-orange/50">
+                <span class="radio-dot w-5 h-5 rounded-full border-2 border-slate-300 flex items-center justify-center shrink-0"></span>
+                <span class="text-sm font-semibold text-slate-700">Com certeza!</span>
+              </button>
+              <button type="button" data-q="q9" data-val="Sim, provavelmente." class="choice-btn option-card flex items-center gap-3 p-4 rounded-2xl border-2 border-slate-200 bg-slate-50/50 text-left hover:border-brand-orange/50">
+                <span class="radio-dot w-5 h-5 rounded-full border-2 border-slate-300 flex items-center justify-center shrink-0"></span>
+                <span class="text-sm font-semibold text-slate-700">Sim, provavelmente.</span>
+              </button>
+              <button type="button" data-q="q9" data-val="Talvez." class="choice-btn option-card flex items-center gap-3 p-4 rounded-2xl border-2 border-slate-200 bg-slate-50/50 text-left hover:border-brand-orange/50">
+                <span class="radio-dot w-5 h-5 rounded-full border-2 border-slate-300 flex items-center justify-center shrink-0"></span>
+                <span class="text-sm font-semibold text-slate-700">Talvez.</span>
+              </button>
+              <button type="button" data-q="q9" data-val="Não." class="choice-btn option-card flex items-center gap-3 p-4 rounded-2xl border-2 border-slate-200 bg-slate-50/50 text-left hover:border-brand-orange/50">
+                <span class="radio-dot w-5 h-5 rounded-full border-2 border-slate-300 flex items-center justify-center shrink-0"></span>
+                <span class="text-sm font-semibold text-slate-700">Não.</span>
+              </button>
+            </div>
+            <p class="error-msg hidden mt-2 text-xs font-semibold text-red-600">
+              ⚠️ Por favor, responda se participaria de outros eventos.
+            </p>
+          </div>
+
+          <hr class="border-slate-100">
+
+          <!-- Pergunta 10: Aberta (Opcional) -->
+          <div class="question-block" data-question="q10">
+            <div class="flex items-center justify-between gap-2 mb-2">
+              <label for="input-q10" class="block text-base font-bold text-slate-800">
+                10. Deixe um comentário, elogio ou sugestão para nossa equipe.
+              </label>
+              <span class="text-xs font-medium text-slate-400 bg-slate-100 px-2.5 py-0.5 rounded-full shrink-0">Opcional</span>
+            </div>
+            <textarea id="input-q10" rows="3" placeholder="Escreva aqui uma mensagem para os jovens da Turma 18452..." class="w-full rounded-2xl border-2 border-slate-200 bg-slate-50/50 px-4 py-3 text-sm text-slate-800 placeholder:text-slate-400 focus:bg-white focus:border-brand-orange focus:outline-none transition-colors"></textarea>
+          </div>
+
+        </div>
+      </section>
+
+      <!-- Botão de Envio Principal -->
+      <div class="pt-2">
+        <button type="submit" id="submit-btn" class="w-full py-4 px-6 rounded-2xl font-display font-extrabold text-base sm:text-lg text-white bg-gradient-to-r from-brand-blue via-brand-green to-brand-orange shadow-xl shadow-brand-blue/25 hover:opacity-95 active:scale-[0.99] transition-all flex items-center justify-center gap-3 cursor-pointer">
+          <span>Enviar Minha Avaliação</span>
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6"/>
+          </svg>
+        </button>
+        <p class="text-center text-xs text-slate-400 mt-3">
+          Campos marcados com <span class="text-brand-orangeDark font-bold">*</span> são obrigatórios.
+        </p>
+      </div>
+
+    </form>
+  </main>
+
+  <!-- ===================================================================== -->
+  <!-- TELA 2: CONFIRMAÇÃO PÓS-ENVIO                                         -->
+  <!-- ===================================================================== -->
+  <section id="view-success" class="hidden flex-1 w-full max-w-2xl mx-auto px-4 pt-20 pb-12 flex items-center justify-center">
+    <div class="w-full bg-white rounded-3xl shadow-2xl shadow-slate-200/70 border border-slate-100 overflow-hidden animate-pop-in text-center">
+      <!-- Topo colorido festivo -->
+      <div class="h-3 w-full bg-gradient-to-r from-brand-blue via-brand-green via-brand-yellow to-brand-orange"></div>
+      
+      <div class="p-8 sm:p-12">
+        <!-- Ícone de Sucesso Animado -->
+        <div class="mx-auto w-20 h-20 rounded-3xl bg-gradient-to-br from-brand-green to-brand-blue flex items-center justify-center text-white shadow-lg shadow-brand-green/30 mb-6">
+          <svg class="w-10 h-10" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/>
+          </svg>
+        </div>
+
+        <span class="inline-block px-3.5 py-1 rounded-full text-xs font-bold bg-emerald-50 text-brand-greenDark border border-emerald-200 mb-4">
+          Avaliação registrada com sucesso!
+        </span>
+
+        <!-- Mensagem Obrigatória Exata -->
+        <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 mb-5 leading-tight">
+          Obrigado por fazer parte dessa experiência!
+        </h2>
+        
+        <div class="space-y-4 text-base sm:text-lg text-slate-600 leading-relaxed max-w-lg mx-auto mb-8">
+          <p>
+            Sua opinião é muito importante para nós. Cada avaliação contribui para que a Cultura em Movimento continue criando experiências melhores, aproximando pessoas e valorizando a cultura.
+          </p>
+          <p class="font-display font-extrabold text-xl text-brand-blue">
+            Até a próxima!
+          </p>
+        </div>
+
+        <!-- Assinatura da Turma -->
+        <div class="p-4 rounded-2xl bg-slate-50 border border-slate-100 mb-8 inline-block">
+          <p class="text-xs font-bold text-slate-700">Cultura em Movimento — Turma 18452</p>
+          <p class="text-[11px] text-slate-500">Evento Empresarial ESPRO • Projeto Cultural Monumento a Duque de Caxias</p>
+        </div>
+
+        <div>
+          <button type="button" id="btn-new-response" class="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-2xl text-sm font-bold text-brand-blue bg-brand-blue/10 hover:bg-brand-blue/15 transition-colors cursor-pointer">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/>
+            </svg>
+            Enviar outra avaliação
+          </button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- TELA 3: ÁREA ADMINISTRATIVA / DASHBOARD DE RESULTADOS                 -->
+  <!-- ===================================================================== -->
+  <section id="view-admin" class="hidden flex-1 w-full max-w-6xl mx-auto px-4 pt-8 pb-16">
+    
+    <!-- Barra Superior do Admin -->
+    <div class="bg-white rounded-3xl shadow-lg shadow-slate-200/50 border border-slate-100 p-5 sm:p-7 mb-6">
+      <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+        <div>
+          <div class="flex flex-wrap items-center gap-2.5 mb-2">
+            <span class="px-3 py-1 rounded-full text-xs font-bold bg-brand-blue text-white">Painel da Equipe</span>
+            <span id="db-status-badge" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-amber-50 text-amber-700 border border-amber-200">
+              <span class="w-2 h-2 rounded-full bg-amber-500 animate-pulse"></span>
+              Conectando ao banco de dados...
+            </span>
+          </div>
+          <h1 class="text-xl sm:text-2xl font-extrabold text-slate-900">
+            Resultados em Tempo Real — Cultura em Movimento (Turma 18452)
+          </h1>
+          <p class="text-xs sm:text-sm text-slate-500 mt-0.5">
+            Acompanhe as avaliações do Evento Empresarial ESPRO, gere o QR Code e exporte a planilha.
+          </p>
+        </div>
+
+        <!-- Ações Rápidas do Admin -->
+        <div class="flex flex-wrap items-center gap-2.5">
+          <button type="button" id="btn-show-qr" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold text-slate-700 bg-slate-100 hover:bg-slate-200 transition-colors cursor-pointer">
+            <svg class="w-4 h-4 text-brand-blue" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v1m6 11h2m-6 0h-2v4m0-11v3m0 0h.01M12 12h4.01M16 20h4M4 12h4m12 0h.01M5 8h2a1 1 0 001-1V5a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1zm12 0h2a1 1 0 001-1V5a1 1 0 00-1-1h-2a1 1 0 00-1 1v2a1 1 0 001 1zM5 20h2a1 1 0 001-1v-2a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1z"/>
+            </svg>
+            QR Code do Formulário
+          </button>
+
+          <button type="button" id="btn-export-csv" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold text-white bg-brand-green hover:bg-brand-greenDark shadow-md shadow-brand-green/20 transition-colors cursor-pointer">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/>
+            </svg>
+            Exportar Excel (CSV)
+          </button>
+
+          <button type="button" id="btn-back-form" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold text-brand-blue bg-brand-blue/10 hover:bg-brand-blue/15 transition-colors cursor-pointer">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M10 19l-7-7m0 0l7-7m-7 7h18"/>
+            </svg>
+            Voltar ao Formulário
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Cards de KPIs / Resumo Numérico -->
+    <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+      <div class="bg-white rounded-3xl p-5 border border-slate-100 shadow-sm">
+        <p class="text-xs font-bold uppercase tracking-wider text-slate-400">Total de Respostas</p>
+        <p id="kpi-total" class="text-3xl sm:text-4xl font-display font-extrabold text-slate-900 mt-1">0</p>
+        <p class="text-xs text-brand-green font-semibold mt-1">Sincronizado na nuvem</p>
+      </div>
+
+      <div class="bg-white rounded-3xl p-5 border border-slate-100 shadow-sm">
+        <p class="text-xs font-bold uppercase tracking-wider text-slate-400">Média Geral (1 a 5)</p>
+        <div class="flex items-baseline gap-1.5 mt-1">
+          <p id="kpi-avg-general" class="text-3xl sm:text-4xl font-display font-extrabold text-brand-blue">0.0</p>
+          <span class="text-sm font-bold text-slate-400">/ 5.0</span>
+        </div>
+        <p class="text-xs text-slate-500 mt-1">Avaliação do evento</p>
+      </div>
+
+      <div class="bg-white rounded-3xl p-5 border border-slate-100 shadow-sm">
+        <p class="text-xs font-bold uppercase tracking-wider text-slate-400">Organização (1 a 5)</p>
+        <div class="flex items-baseline gap-1.5 mt-1">
+          <p id="kpi-avg-org" class="text-3xl sm:text-4xl font-display font-extrabold text-brand-green">0.0</p>
+          <span class="text-sm font-bold text-slate-400">/ 5.0</span>
+        </div>
+        <p class="text-xs text-slate-500 mt-1">Estrutura e condução</p>
+      </div>
+
+      <div class="bg-white rounded-3xl p-5 border border-slate-100 shadow-sm">
+        <p class="text-xs font-bold uppercase tracking-wider text-slate-400">Conteúdo Caxias (1 a 5)</p>
+        <div class="flex items-baseline gap-1.5 mt-1">
+          <p id="kpi-avg-content" class="text-3xl sm:text-4xl font-display font-extrabold text-brand-orange">0.0</p>
+          <span class="text-sm font-bold text-slate-400">/ 5.0</span>
+        </div>
+        <p class="text-xs text-slate-500 mt-1">Monumento Duque de Caxias</p>
+      </div>
+    </div>
+
+    <!-- Grade de Gráficos -->
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
+      
+      <!-- Gráfico 1: Comparativo de Notas 1 a 5 -->
+      <div class="bg-white rounded-3xl p-6 border border-slate-100 shadow-sm">
+        <h3 class="text-base font-bold text-slate-800 mb-1">Distribuição das Notas (1 a 5)</h3>
+        <p class="text-xs text-slate-500 mb-4">Avaliação Geral, Organização e Conteúdo sobre Duque de Caxias</p>
+        <div class="relative h-64 w-full">
+          <canvas id="chart-scales"></canvas>
+        </div>
+      </div>
+
+      <!-- Gráfico 2: Expectativas Atendidas -->
+      <div class="bg-white rounded-3xl p-6 border border-slate-100 shadow-sm">
+        <h3 class="text-base font-bold text-slate-800 mb-1">O evento atendeu às expectativas?</h3>
+        <p class="text-xs text-slate-500 mb-4">Percepção dos participantes em relação ao esperado</p>
+        <div class="relative h-64 w-full">
+          <canvas id="chart-expectations"></canvas>
+        </div>
+      </div>
+
+      <!-- Gráfico 3: Clareza e Tempo de Duração -->
+      <div class="bg-white rounded-3xl p-6 border border-slate-100 shadow-sm">
+        <h3 class="text-base font-bold text-slate-800 mb-1">Clareza das Informações</h3>
+        <p class="text-xs text-slate-500 mb-4">As informações apresentadas foram claras e interessantes?</p>
+        <div class="relative h-60 w-full">
+          <canvas id="chart-clarity"></canvas>
+        </div>
+      </div>
+
+      <!-- Gráfico 4: Tempo de Duração e Novos Eventos -->
+      <div class="bg-white rounded-3xl p-6 border border-slate-100 shadow-sm">
+        <h3 class="text-base font-bold text-slate-800 mb-1">Duração & Futuros Eventos</h3>
+        <p class="text-xs text-slate-500 mb-4">Intenção de participar de outros eventos da Cultura em Movimento</p>
+        <div class="relative h-60 w-full">
+          <canvas id="chart-future"></canvas>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Respostas Abertas e Histórico -->
+    <div class="bg-white rounded-3xl border border-slate-100 shadow-sm overflow-hidden">
+      <div class="p-6 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+        <div>
+          <h3 class="text-lg font-bold text-slate-900">Comentários, Elogios e Sugestões Recebidos</h3>
+          <p class="text-xs text-slate-500">Respostas das perguntas 7, 8 e 10 ordenadas da mais recente para a mais antiga</p>
+        </div>
+        <span id="open-answers-count" class="text-xs font-bold px-3 py-1 rounded-full bg-slate-100 text-slate-700 self-start sm:self-auto">
+          0 registros
+        </span>
+      </div>
+
+      <div id="responses-list" class="divide-y divide-slate-100 max-h-[540px] overflow-y-auto">
+        <div class="p-8 text-center text-sm text-slate-400">
+          Nenhuma avaliação registrada ainda. Compartilhe o formulário para começar a receber respostas!
+        </div>
+      </div>
+    </div>
+
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL DE ACESSO ADMINISTRATIVO (PIN SIMPLES)                          -->
+  <!-- ===================================================================== -->
+  <div id="modal-pin" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-md w-full p-6 sm:p-8 shadow-2xl border border-slate-100 animate-pop-in">
+      <div class="flex items-center justify-between mb-4">
+        <span class="px-3 py-1 rounded-full text-xs font-bold bg-brand-blue/10 text-brand-blue">Área Restrita à Equipe</span>
+        <button type="button" id="close-pin-modal" class="text-slate-400 hover:text-slate-600 p-1 cursor-pointer">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+          </svg>
+        </button>
+      </div>
+      
+      <h3 class="text-xl font-extrabold text-slate-900 mb-2">Acessar Resultados do Evento</h3>
+      <p class="text-sm text-slate-600 mb-4">
+        Digite o código de acesso da organização (<strong>Turma 18452</strong>) para visualizar os gráficos e exportar os dados.
+      </p>
+
+      <div class="p-3 rounded-xl bg-amber-50 border border-amber-200/80 text-xs text-amber-800 mb-4">
+        💡 <strong>Código padrão da turma:</strong> <code class="font-mono font-bold bg-white px-1.5 py-0.5 rounded border border-amber-200">18452</code>
+      </div>
+
+      <form id="pin-form" class="space-y-4">
+        <div>
+          <label for="pin-input" class="sr-only">Código de Acesso</label>
+          <input type="password" id="pin-input" inputmode="numeric" placeholder="Digite o código (ex: 18452)" class="w-full rounded-2xl border-2 border-slate-200 px-4 py-3 text-center font-mono text-lg tracking-widest focus:border-brand-blue focus:outline-none" required>
+        </div>
+        <p id="pin-error" class="hidden text-xs font-semibold text-red-600 text-center">Código incorreto. Tente 18452.</p>
+        <button type="submit" class="w-full py-3.5 rounded-2xl font-bold text-sm text-white bg-brand-blue hover:bg-brand-blueDark transition-colors cursor-pointer">
+          Entrar no Painel Administrativo
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL DO QR CODE PARA COMPARTILHAMENTO NO EVENTO                      -->
+  <!-- ===================================================================== -->
+  <div id="modal-qr" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-md w-full p-6 sm:p-8 shadow-2xl border border-slate-100 animate-pop-in text-center">
+      <div class="flex items-center justify-between mb-3">
+        <span class="px-3 py-1 rounded-full text-xs font-bold bg-brand-green/10 text-brand-greenDark">Divulgação no Evento</span>
+        <button type="button" id="close-qr-modal" class="text-slate-400 hover:text-slate-600 p-1 cursor-pointer">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+          </svg>
+        </button>
+      </div>
+
+      <h3 class="text-xl font-extrabold text-slate-900 mb-1">QR Code de Avaliação</h3>
+      <p class="text-xs text-slate-500 mb-5">Aponte a câmera do celular para responder</p>
+
+      <div class="bg-slate-50 p-5 rounded-3xl border-2 border-dashed border-slate-200 inline-flex items-center justify-center mb-5">
+        <div id="qrcode-canvas" class="bg-white p-3 rounded-2xl shadow-sm"></div>
+      </div>
+
+      <div class="mb-5">
+        <label class="block text-[11px] font-bold uppercase text-slate-400 mb-1">Link Público do Formulário</label>
+        <div class="flex items-center gap-2">
+          <input type="text" id="public-url-input" readonly class="w-full text-xs bg-slate-100 border border-slate-200 rounded-xl px-3 py-2.5 text-slate-700 font-mono">
+          <button type="button" id="btn-copy-url" class="px-3.5 py-2.5 rounded-xl text-xs font-bold bg-brand-blue text-white hover:bg-brand-blueDark shrink-0 cursor-pointer">
+            Copiar
+          </button>
+        </div>
+      </div>
+
+      <p class="text-xs text-slate-500">
+        Dica: Você pode projetar esta tela no telão ou imprimir o QR Code para os participantes acessarem facilmente.
+      </p>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- RODAPÉ COM ACESSO DISCRETO À ÁREA ADMINISTRATIVA                      -->
+  <!-- ===================================================================== -->
+  <footer class="mt-auto border-t border-slate-200/70 bg-white/80 backdrop-blur-sm py-6 px-4">
+    <div class="max-w-3xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-500">
+      <div class="text-center sm:text-left">
+        <p class="font-bold text-slate-700">Cultura em Movimento — Turma 18452</p>
+        <p>Evento Empresarial ESPRO • Monumento a Duque de Caxias</p>
+      </div>
+      
+      <button type="button" id="btn-open-admin" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold text-slate-500 hover:text-brand-blue hover:bg-slate-100 transition-colors cursor-pointer">
+        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/>
+        </svg>
+        Área Administrativa / Resultados
+      </button>
+    </div>
+  </footer>
+
+  <!-- ===================================================================== -->
+  <!-- LÓGICA DA APLICAÇÃO + FIREBASE FIRESTORE                             -->
+  <!-- ===================================================================== -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import { getFirestore, collection, addDoc, onSnapshot, serverTimestamp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    // -------------------------------------------------------------------------
+    // 1. ESTADO DA APLICAÇÃO E RASCUNHO (SEM PERDA AO ATUALIZAR A PÁGINA)
+    // -------------------------------------------------------------------------
+    // Nota: Usamos sessionStorage/window.name como backup seguro em memória/sessão
+    // para preservar o preenchimento caso o usuário atualize a página antes de enviar.
+    const DRAFT_KEY = 'cultura_movimento_18452_draft_v1';
+    
+    const state = {
+      answers: {
+        q1: null, // Escala 1-5
+        q2: null, // Expectativas
+        q3: null, // Escala 1-5
+        q4: null, // Escala 1-5
+        q5: null, // Clareza
+        q6: null, // Duração
+        q7: '',   // Mais gostou
+        q8: '',   // Melhorias
+        q9: null, // Participaria novamente
+        q10: ''   // Comentário final
+      },
+      responses: [],
+      dbConnected: false,
+      user: null,
+      charts: {}
+    };
+
+    const REQUIRED_QUESTIONS = ['q1', 'q2', 'q3', 'q4', 'q5', 'q6', 'q9'];
+    const SCALE_LABELS = {
+      1: '1 — Péssimo',
+      2: '2 — Ruim',
+      3: '3 — Regular',
+      4: '4 — Bom',
+      5: '5 — Excelente'
+    };
+
+    function saveDraft() {
+      try {
+        sessionStorage.setItem(DRAFT_KEY, JSON.stringify(state.answers));
+        const statusEl = document.getElementById('draft-status');
+        if (statusEl) {
+          statusEl.textContent = 'Rascunho salvo ✓';
+          setTimeout(() => { statusEl.textContent = 'Progresso salvo automaticamente'; }, 1500);
+        }
+      } catch (e) {
+        // Fallback silencioso caso o navegador bloqueie storage
+      }
+    }
+
+    function loadDraft() {
+      try {
+        const saved = sessionStorage.getItem(DRAFT_KEY);
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          state.answers = { ...state.answers, ...parsed };
+        }
+      } catch (e) {
+        // Ignora erro de parse
+      }
+    }
+
+    function clearDraft() {
+      try {
+        sessionStorage.removeItem(DRAFT_KEY);
+      } catch (e) {}
+    }
+
+    // -------------------------------------------------------------------------
+    // 2. SISTEMA DE NOTIFICAÇÃO (TOAST)
+    // -------------------------------------------------------------------------
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+      
+      const colors = {
+        info: 'bg-slate-900 text-white border-slate-700',
+        success: 'bg-brand-greenDark text-white border-emerald-500',
+        error: 'bg-red-600 text-white border-red-500'
+      };
+
+      toast.className = `pointer-events-auto px-4 py-3 rounded-2xl shadow-xl border text-xs sm:text-sm font-semibold flex items-center justify-between gap-3 animate-pop-in ${colors[type] || colors.info}`;
+      toast.innerHTML = `<span>${message}</span>`;
+      
+      container.appendChild(toast);
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transform = 'translateY(8px)';
+        toast.style.transition = 'all 0.25s ease';
+        setTimeout(() => toast.remove(), 250);
+      }, 3800);
+    }
+
+    // -------------------------------------------------------------------------
+    // 3. INICIALIZAÇÃO DO FIREBASE FIRESTORE (BANCO DE DADOS PERSISTENTE)
+    // -------------------------------------------------------------------------
+    let db = null;
+    let auth = null;
+    const appId = typeof __app_id !== 'undefined' ? __app_id : 'default-app-id';
+
+    async function initDatabase() {
+      const badge = document.getElementById('db-status-badge');
+      try {
+        if (typeof __firebase_config === 'undefined') {
+          throw new Error('Configuração do banco de dados não encontrada no ambiente.');
+        }
+
+        const firebaseConfig = JSON.parse(__firebase_config);
+        const app = initializeApp(firebaseConfig);
+        auth = getAuth(app);
+        db = getFirestore(app);
+
+        // Regra 3: Autenticar ANTES de qualquer operação no Firestore
+        if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+          await signInWithCustomToken(auth, __initial_auth_token);
+        } else {
+          await signInAnonymously(auth);
+        }
+
+        state.user = auth.currentUser;
+        state.dbConnected = true;
+
+        if (badge) {
+          badge.className = 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-emerald-50 text-brand-greenDark border border-emerald-200';
+          badge.innerHTML = '<span class="w-2 h-2 rounded-full bg-brand-green"></span> Banco de dados conectado e ativo';
+        }
+
+        // Inicia escuta em tempo real na coleção pública autorizada
+        listenToResponses();
+
+      } catch (err) {
+        console.error('Erro ao inicializar banco de dados:', err);
+        state.dbConnected = false;
+        if (badge) {
+          badge.className = 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-red-50 text-red-700 border border-red-200';
+          badge.innerHTML = '<span class="w-2 h-2 rounded-full bg-red-500"></span> Erro de conexão com banco';
+        }
+      }
+    }
+
+    function getResponsesCollection() {
+      // Regra 1: Caminho público estrito /artifacts/{appId}/public/data/{collectionName}
+      return collection(db, 'artifacts', appId, 'public', 'data', 'avaliacoes_cultura_movimento_18452');
+    }
+
+    function listenToResponses() {
+      if (!db || !state.user) return;
+
+      // Regra 2: Consulta simples sem orderBy ou where composto; ordenação feita em memória
+      const colRef = getResponsesCollection();
+      onSnapshot(
+        colRef,
+        (snapshot) => {
+          const items = [];
+          snapshot.forEach((doc) => {
+            const data = doc.data();
+            items.push({
+              id: doc.id,
+              ...data,
+              createdAtMs: data.createdAt?.toMillis ? data.createdAt.toMillis() : (data.clientTimestamp || 0)
+            });
+          });
+
+          // Ordena da mais recente para a mais antiga em memória
+          items.sort((a, b) => b.createdAtMs - a.createdAtMs);
+          state.responses = items;
+          updateAdminDashboard();
+        },
+        (error) => {
+          console.error('Erro ao sincronizar respostas:', error);
+          showToast('Não foi possível sincronizar os dados em tempo real.', 'error');
+        }
+      );
+    }
+
+    // -------------------------------------------------------------------------
+    // 4. INTERATIVIDADE DO FORMULÁRIO E BARRA DE PROGRESSO
+    // -------------------------------------------------------------------------
+    function updateUI() {
+      // Atualiza botões de escala (1 a 5)
+      document.querySelectorAll('.scale-btn').forEach((btn) => {
+        const q = btn.dataset.q;
+        const val = Number(btn.dataset.val);
+        const isSelected = state.answers[q] === val;
+
+        if (isSelected) {
+          btn.classList.remove('border-slate-200', 'bg-slate-50/50');
+          btn.classList.add('border-brand-blue', 'bg-brand-blue/10', 'ring-2', 'ring-brand-blue/20');
+        } else {
+          btn.classList.add('border-slate-200', 'bg-slate-50/50');
+          btn.classList.remove('border-brand-blue', 'bg-brand-blue/10', 'ring-2', 'ring-brand-blue/20');
+        }
+      });
+
+      // Atualiza botões de múltipla escolha
+      document.querySelectorAll('.choice-btn').forEach((btn) => {
+        const q = btn.dataset.q;
+        const val = btn.dataset.val;
+        const isSelected = state.answers[q] === val;
+        const dot = btn.querySelector('.radio-dot');
+
+        if (isSelected) {
+          btn.classList.remove('border-slate-200', 'bg-slate-50/50');
+          btn.classList.add('border-brand-blue', 'bg-brand-blue/10');
+          if (dot) {
+            dot.classList.remove('border-slate-300');
+            dot.classList.add('border-brand-blue', 'bg-brand-blue');
+            dot.innerHTML = '<span class="w-2 h-2 rounded-full bg-white"></span>';
+          }
+        } else {
+          btn.classList.add('border-slate-200', 'bg-slate-50/50');
+          btn.classList.remove('border-brand-blue', 'bg-brand-blue/10');
+          if (dot) {
+            dot.classList.add('border-slate-300');
+            dot.classList.remove('border-brand-blue', 'bg-brand-blue');
+            dot.innerHTML = '';
+          }
+        }
+      });
+
+      // Preenche campos abertos (útil ao restaurar rascunho)
+      ['q7', 'q8', 'q10'].forEach((q) => {
+        const el = document.getElementById(`input-${q}`);
+        if (el && el.value !== state.answers[q]) {
+          el.value = state.answers[q] || '';
+        }
+      });
+
+      // Atualiza barra de progresso baseada nas perguntas obrigatórias
+      const answeredCount = REQUIRED_QUESTIONS.filter((q) => state.answers[q] !== null && state.answers[q] !== '').length;
+      const pct = Math.round((answeredCount / REQUIRED_QUESTIONS.length) * 100);
+      
+      document.getElementById('progress-bar').style.width = `${pct}%`;
+      document.getElementById('progress-text').textContent = `${pct}% concluído`;
+    }
+
+    function clearQuestionError(q) {
+      const block = document.querySelector(`.question-block[data-question="${q}"]`);
+      if (block) {
+        const err = block.querySelector('.error-msg');
+        if (err) err.classList.add('hidden');
+      }
+    }
+
+    // Eventos de clique nos botões de escala
+    document.querySelectorAll('.scale-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const q = btn.dataset.q;
+        state.answers[q] = Number(btn.dataset.val);
+        clearQuestionError(q);
+        saveDraft();
+        updateUI();
+      });
+    });
+
+    // Eventos de clique nos botões de múltipla escolha
+    document.querySelectorAll('.choice-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const q = btn.dataset.q;
+        state.answers[q] = btn.dataset.val;
+        clearQuestionError(q);
+        saveDraft();
+        updateUI();
+      });
+    });
+
+    // Eventos de digitação nos campos abertos
+    ['q7', 'q8', 'q10'].forEach((q) => {
+      const input = document.getElementById(`input-${q}`);
+      if (input) {
+        input.addEventListener('input', (e) => {
+          state.answers[q] = e.target.value;
+          saveDraft();
+        });
+      }
+    });
+
+    // -------------------------------------------------------------------------
+    // 5. VALIDAÇÃO E ENVIO PARA O BANCO DE DADOS
+    // -------------------------------------------------------------------------
+    const form = document.getElementById('evaluation-form');
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+
+      // Verifica perguntas obrigatórias
+      let firstInvalidBlock = null;
+      REQUIRED_QUESTIONS.forEach((q) => {
+        const block = document.querySelector(`.question-block[data-question="${q}"]`);
+        const err = block?.querySelector('.error-msg');
+        if (!state.answers[q]) {
+          if (err) err.classList.remove('hidden');
+          if (!firstInvalidBlock) firstInvalidBlock = block;
+        } else {
+          if (err) err.classList.add('hidden');
+        }
+      });
+
+      if (firstInvalidBlock) {
+        showToast('Por favor, responda todas as perguntas obrigatórias (*).', 'error');
+        firstInvalidBlock.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        return;
+      }
+
+      if (!db || !state.user) {
+        showToast('Aguarde a conexão com o banco de dados ou recarregue a página.', 'error');
+        return;
+      }
+
+      const submitBtn = document.getElementById('submit-btn');
+      const originalBtnHTML = submitBtn.innerHTML;
+      submitBtn.disabled = true;
+      submitBtn.innerHTML = `
+        <svg class="animate-spin w-5 h-5 text-white" fill="none" viewBox="0 0 24 24">
+          <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+          <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"></path>
+        </svg>
+        <span>Enviando sua avaliação...</span>
+      `;
+
+      try {
+        const payload = {
+          evento: 'Evento Empresarial ESPRO',
+          organizacao: 'Cultura em Movimento — Turma 18452',
+          tema: 'Monumento a Duque de Caxias',
+          q1_avaliacao_geral: Number(state.answers.q1),
+          q2_expectativas: state.answers.q2,
+          q3_organizacao: Number(state.answers.q3),
+          q4_conteudo_caxias: Number(state.answers.q4),
+          q5_clareza_informacoes: state.answers.q5,
+          q6_tempo_duracao: state.answers.q6,
+          q7_mais_gostou: (state.answers.q7 || '').trim(),
+          q8_melhorias: (state.answers.q8 || '').trim(),
+          q9_participaria_novamente: state.answers.q9,
+          q10_comentario_geral: (state.answers.q10 || '').trim(),
+          createdAt: serverTimestamp(),
+          clientTimestamp: Date.now()
+        };
+
+        await addDoc(getResponsesCollection(), payload);
+
+        // Limpa rascunho após envio bem-sucedido
+        clearDraft();
+        resetFormState();
+
+        // Alterna para tela de confirmação
+        document.getElementById('view-form').classList.add('hidden');
+        document.getElementById('top-progress-container').classList.add('hidden');
+        document.getElementById('view-success').classList.remove('hidden');
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+
+      } catch (err) {
+        console.error('Erro ao salvar avaliação:', err);
+        showToast('Ocorreu um erro ao salvar sua resposta. Tente novamente.', 'error');
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.innerHTML = originalBtnHTML;
+      }
+    });
+
+    function resetFormState() {
+      state.answers = {
+        q1: null, q2: null, q3: null, q4: null, q5: null, q6: null,
+        q7: '', q8: '', q9: null, q10: ''
+      };
+      updateUI();
+    }
+
+    document.getElementById('btn-new-response').addEventListener('click', () => {
+      document.getElementById('view-success').classList.add('hidden');
+      document.getElementById('view-form').classList.remove('hidden');
+      document.getElementById('top-progress-container').classList.remove('hidden');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+
+    // -------------------------------------------------------------------------
+    // 6. NAVEGAÇÃO ADMINISTRATIVA, GRÁFICOS E EXPORTAÇÃO EXCEL (CSV)
+    // -------------------------------------------------------------------------
+    function switchView(target) {
+      const formView = document.getElementById('view-form');
+      const successView = document.getElementById('view-success');
+      const adminView = document.getElementById('view-admin');
+      const topBar = document.getElementById('top-progress-container');
+
+      formView.classList.add('hidden');
+      successView.classList.add('hidden');
+      adminView.classList.add('hidden');
+
+      if (target === 'admin') {
+        topBar.classList.add('hidden');
+        adminView.classList.remove('hidden');
+        updateAdminDashboard();
+      } else {
+        topBar.classList.remove('hidden');
+        formView.classList.remove('hidden');
+      }
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // Modal de PIN Administrativo
+    const modalPin = document.getElementById('modal-pin');
+    document.getElementById('btn-open-admin').addEventListener('click', () => {
+      document.getElementById('pin-error').classList.add('hidden');
+      document.getElementById('pin-input').value = '';
+      modalPin.classList.remove('hidden');
+      setTimeout(() => document.getElementById('pin-input').focus(), 100);
+    });
+
+    document.getElementById('close-pin-modal').addEventListener('click', () => {
+      modalPin.classList.add('hidden');
+    });
+
+    document.getElementById('pin-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const val = document.getElementById('pin-input').value.trim();
+      if (val === '18452') {
+        modalPin.classList.add('hidden');
+        switchView('admin');
+        showToast('Bem-vindo ao painel da Turma 18452!', 'success');
+      } else {
+        document.getElementById('pin-error').classList.remove('hidden');
+      }
+    });
+
+    document.getElementById('btn-back-form').addEventListener('click', () => {
+      switchView('form');
+    });
+
+    // Modal de QR Code
+    const modalQr = document.getElementById('modal-qr');
+    let qrGenerated = false;
+
+    document.getElementById('btn-show-qr').addEventListener('click', () => {
+      // Gera URL limpa (sem ?admin=true) para o participante
+      const cleanUrl = window.location.href.split('?')[0];
+      document.getElementById('public-url-input').value = cleanUrl;
+
+      if (!qrGenerated && typeof QRCode !== 'undefined') {
+        const container = document.getElementById('qrcode-canvas');
+        container.innerHTML = '';
+        new QRCode(container, {
+          text: cleanUrl,
+          width: 200,
+          height: 200,
+          colorDark: '#0F172A',
+          colorLight: '#FFFFFF',
+          correctLevel: QRCode.CorrectLevel.H
+        });
+        qrGenerated = true;
+      }
+      modalQr.classList.remove('hidden');
+    });
+
+    document.getElementById('close-qr-modal').addEventListener('click', () => {
+      modalQr.classList.add('hidden');
+    });
+
+    // Copiar URL usando document.execCommand('copy') conforme compatibilidade iframe
+    document.getElementById('btn-copy-url').addEventListener('click', () => {
+      const input = document.getElementById('public-url-input');
+      input.select();
+      input.setSelectionRange(0, 99999);
+      try {
+        document.execCommand('copy');
+        showToast('Link copiado para a área de transferência!', 'success');
+      } catch (err) {
+        showToast('Selecione e copie o link manualmente.', 'info');
+      }
+    });
+
+    // Atualização dos KPIs, Gráficos e Respostas Abertas
+    function updateAdminDashboard() {
+      const list = state.responses;
+      const total = list.length;
+
+      document.getElementById('kpi-total').textContent = total;
+      document.getElementById('open-answers-count').textContent = `${total} ${total === 1 ? 'registro' : 'registros'}`;
+
+      const calcAvg = (field) => {
+        if (!total) return '0.0';
+        const sum = list.reduce((acc, item) => acc + (Number(item[field]) || 0), 0);
+        return (sum / total).toFixed(1);
+      };
+
+      document.getElementById('kpi-avg-general').textContent = calcAvg('q1_avaliacao_geral');
+      document.getElementById('kpi-avg-org').textContent = calcAvg('q3_organizacao');
+      document.getElementById('kpi-avg-content').textContent = calcAvg('q4_conteudo_caxias');
+
+      renderCharts(list);
+      renderOpenResponses(list);
+    }
+
+    function renderCharts(list) {
+      if (typeof Chart === 'undefined') return;
+
+      // Contagem das escalas 1 a 5
+      const countScale = (field) => [1, 2, 3, 4, 5].map(n => list.filter(r => Number(r[field]) === n).length);
+
+      const scaleData = {
+        labels: ['1 (Péssimo)', '2 (Ruim)', '3 (Regular)', '4 (Bom)', '5 (Excelente)'],
+        datasets: [
+          {
+            label: 'Geral',
+            data: countScale('q1_avaliacao_geral'),
+            backgroundColor: '#0066FF',
+            borderRadius: 6
+          },
+          {
+            label: 'Organização',
+            data: countScale('q3_organizacao'),
+            backgroundColor: '#10B981',
+            borderRadius: 6
+          },
+          {
+            label: 'Conteúdo Caxias',
+            data: countScale('q4_conteudo_caxias'),
+            backgroundColor: '#F97316',
+            borderRadius: 6
+          }
+        ]
+      };
+
+      updateOrCreateChart('chart-scales', 'bar', scaleData, {
+        responsive: true,
+        maintainAspectRatio: false,
+        scales: { y: { beginAtZero: true, ticks: { stepSize: 1 } } }
+      });
+
+      // Expectativas
+      const expLabels = [
+        'Superou minhas expectativas.',
+        'Atendeu às minhas expectativas.',
+        'Atendeu parcialmente.',
+        'Não atendeu às minhas expectativas.'
+      ];
+      updateOrCreateChart('chart-expectations', 'doughnut', {
+        labels: ['Superou', 'Atendeu', 'Parcialmente', 'Não atendeu'],
+        datasets: [{
+          data: expLabels.map(l => list.filter(r => r.q2_expectativas === l).length),
+          backgroundColor: ['#10B981', '#0066FF', '#FBBF24', '#F97316'],
+          borderWidth: 2
+        }]
+      }, { responsive: true, maintainAspectRatio: false });
+
+      // Clareza
+      const clarityLabels = ['Sim, totalmente.', 'Na maior parte.', 'Parcialmente.', 'Não.'];
+      updateOrCreateChart('chart-clarity', 'bar', {
+        labels: ['Sim, totalmente', 'Na maior parte', 'Parcialmente', 'Não'],
+        datasets: [{
+          label: 'Respostas',
+          data: clarityLabels.map(l => list.filter(r => r.q5_clareza_informacoes === l).length),
+          backgroundColor: ['#0066FF', '#10B981', '#FBBF24', '#F97316'],
+          borderRadius: 8
+        }]
+      }, {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: { legend: { display: false } },
+        scales: { y: { beginAtZero: true, ticks: { stepSize: 1 } } }
+      });
+
+      // Futuros Eventos
+      const futureLabels = ['Com certeza!', 'Sim, provavelmente.', 'Talvez.', 'Não.'];
+      updateOrCreateChart('chart-future', 'pie', {
+        labels: futureLabels,
+        datasets: [{
+          data: futureLabels.map(l => list.filter(r => r.q9_participaria_novamente === l).length),
+          backgroundColor: ['#10B981', '#0066FF', '#FBBF24', '#F97316'],
+          borderWidth: 2
+        }]
+      }, { responsive: true, maintainAspectRatio: false });
+    }
+
+    function updateOrCreateChart(canvasId, type, data, options) {
+      const ctx = document.getElementById(canvasId);
+      if (!ctx) return;
+      if (state.charts[canvasId]) {
+        state.charts[canvasId].data = data;
+        state.charts[canvasId].update();
+      } else {
+        state.charts[canvasId] = new Chart(ctx, { type, data, options });
+      }
+    }
+
+    function escapeHTML(str) {
+      const div = document.createElement('div');
+      div.textContent = str || '';
+      return div.innerHTML;
+    }
+
+    function renderOpenResponses(list) {
+      const container = document.getElementById('responses-list');
+      if (!list.length) {
+        container.innerHTML = `
+          <div class="p-8 text-center text-sm text-slate-400">
+            Nenhuma avaliação registrada ainda. Compartilhe o formulário para começar a receber respostas!
+          </div>`;
+        return;
+      }
+
+      container.innerHTML = list.map((item, idx) => {
+        const dateStr = item.createdAtMs
+          ? new Date(item.createdAtMs).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' })
+          : 'Recente';
+
+        const q7 = escapeHTML(item.q7_mais_gostou);
+        const q8 = escapeHTML(item.q8_melhorias);
+        const q10 = escapeHTML(item.q10_comentario_geral);
+
+        return `
+          <div class="p-5 sm:p-6 hover:bg-slate-50/80 transition-colors">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="text-xs font-extrabold px-2.5 py-1 rounded-lg bg-slate-900 text-white">#${list.length - idx}</span>
+                <span class="text-xs font-bold px-2.5 py-1 rounded-lg bg-brand-blue/10 text-brand-blue">Geral: ${item.q1_avaliacao_geral}/5</span>
+                <span class="text-xs font-bold px-2.5 py-1 rounded-lg bg-brand-green/10 text-brand-greenDark">Org: ${item.q3_organizacao}/5</span>
+                <span class="text-xs font-bold px-2.5 py-1 rounded-lg bg-brand-orange/10 text-brand-orangeDark">Caxias: ${item.q4_conteudo_caxias}/5</span>
+              </div>
+              <span class="text-xs text-slate-400">${dateStr}</span>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs sm:text-sm">
+              <div class="p-3 rounded-2xl bg-emerald-50/60 border border-emerald-100">
+                <p class="font-bold text-emerald-900 text-[11px] uppercase mb-1">Mais gostou:</p>
+                <p class="text-slate-700">${q7 || '<span class="text-slate-400 italic">Não informado</span>'}</p>
+              </div>
+              <div class="p-3 rounded-2xl bg-amber-50/60 border border-amber-100">
+                <p class="font-bold text-amber-900 text-[11px] uppercase mb-1">O que melhorar:</p>
+                <p class="text-slate-700">${q8 || '<span class="text-slate-400 italic">Não informado</span>'}</p>
+              </div>
+              <div class="p-3 rounded-2xl bg-blue-50/60 border border-blue-100">
+                <p class="font-bold text-blue-900 text-[11px] uppercase mb-1">Comentário / Elogio:</p>
+                <p class="text-slate-700">${q10 || '<span class="text-slate-400 italic">Não informado</span>'}</p>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // Exportação para CSV (Excel com UTF-8 BOM)
+    document.getElementById('btn-export-csv').addEventListener('click', () => {
+      if (!state.responses.length) {
+        showToast('Ainda não há respostas para exportar.', 'info');
+        return;
+      }
+
+      const headers = [
+        'Data/Hora',
+        '1. Avaliacao Geral (1-5)',
+        '2. Expectativas Atendidas',
+        '3. Organizacao do Evento (1-5)',
+        '4. Conteudo Monumento Duque de Caxias (1-5)',
+        '5. Clareza das Informacoes',
+        '6. Tempo de Duracao',
+        '7. Parte que Mais Gostou',
+        '8. O que Poderia Melhorar',
+        '9. Participaria de Outros Eventos',
+        '10. Comentario / Elogio / Sugestao'
+      ];
+
+      const escapeCSV = (val) => {
+        const str = String(val ?? '').replace(/"/g, '""').replace(/\r?\n|\r/g, ' ');
+        return `"${str}"`;
+      };
+
+      const rows = state.responses.map((r) => [
+        r.createdAtMs ? new Date(r.createdAtMs).toLocaleString('pt-BR') : '',
+        r.q1_avaliacao_geral,
+        r.q2_expectativas,
+        r.q3_organizacao,
+        r.q4_conteudo_caxias,
+        r.q5_clareza_informacoes,
+        r.q6_tempo_duracao,
+        r.q7_mais_gostou,
+        r.q8_melhorias,
+        r.q9_participaria_novamente,
+        r.q10_comentario_geral
+      ].map(escapeCSV).join(';'));
+
+      const csvContent = '\uFEFF' + [headers.join(';'), ...rows].join('\n');
+      const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      
+      const link = document.createElement('a');
+      link.href = url;
+      link.setAttribute('download', `Avaliacoes_Cultura_em_Movimento_Turma18452_${new Date().toISOString().slice(0,10)}.csv`);
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      URL.revokeObjectURL(url);
+
+      showToast('Planilha CSV baixada com sucesso!', 'success');
+    });
+
+    // -------------------------------------------------------------------------
+    // 7. INICIALIZAÇÃO AO CARREGAR A PÁGINA
+    // -------------------------------------------------------------------------
+    window.addEventListener('DOMContentLoaded', () => {
+      loadDraft();
+      updateUI();
+      initDatabase();
+
+      // Suporte ao parâmetro ?admin=true na URL
+      const params = new URLSearchParams(window.location.search);
+      if (params.get('admin') === 'true') {
+        document.getElementById('btn-open-admin').click();
+      }
+    });
+  </script>
+</body>
+</html>
